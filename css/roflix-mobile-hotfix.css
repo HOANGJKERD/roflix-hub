@@ -1,0 +1,217 @@
+/* RoFlix mobile UI hotfix: normalize the header and keep menus inside the viewport.
+   Scoped to phones/tablets; desktop layout is not changed. */
+@media (max-width: 760px) {
+  html.rh-flix,
+  html.rh-flix body,
+  html.rh-flix #roflix-app-root,
+  html.rh-flix #view-main-site {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    overflow-x: clip !important;
+  }
+
+  html.rh-flix #view-main-site .header-ios {
+    width: 100% !important;
+    max-width: 100vw !important;
+    min-width: 0 !important;
+    overflow: visible !important;
+  }
+
+  html.rh-flix #view-main-site .header-ios > .max-w-7xl {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: auto auto !important;
+    gap: 9px !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 9px 12px 10px !important;
+    box-sizing: border-box !important;
+  }
+
+  html.rh-flix #view-main-site .header-ios > .max-w-7xl > div:first-child {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    gap: 0 !important;
+  }
+
+  html.rh-flix #view-main-site .header-ios > .max-w-7xl > div:first-child > a {
+    flex: 0 0 auto !important;
+    min-width: 0 !important;
+    white-space: nowrap !important;
+  }
+
+  html.rh-flix #view-main-site .header-ios > .max-w-7xl > div:first-child > nav {
+    display: none !important;
+  }
+
+  html.rh-flix #view-main-site .header-ios > .max-w-7xl > div:last-child {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    grid-template-rows: 42px 42px !important;
+    grid-auto-flow: row !important;
+    align-items: center !important;
+    justify-content: stretch !important;
+    gap: 8px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+  }
+
+  html.rh-flix #view-main-site .header-ios .search-ios:not(.search-ios-mobile) {
+    display: none !important;
+  }
+
+  html.rh-flix #view-main-site .header-ios .search-ios-mobile {
+    display: flex !important;
+    grid-column: 1 / -1 !important;
+    grid-row: 1 !important;
+    position: relative !important;
+    inset: auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: 42px !important;
+    margin: 0 !important;
+    padding: 0 13px !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+  }
+
+  html.rh-flix #view-main-site .header-ios .search-ios-mobile input {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: 100% !important;
+    font-size: 16px !important;
+  }
+
+  html.rh-flix #view-main-site .header-ios > .max-w-7xl > div:last-child > button[onclick*="toggleTheme"] {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+    justify-self: center !important;
+  }
+
+  html.rh-flix #view-main-site .header-ios > .max-w-7xl > div:last-child > div:has(#notif-badge) {
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-width: 0 !important;
+  }
+
+  html.rh-flix #view-main-site .header-ios #user-nav-container {
+    grid-column: 3 !important;
+    grid-row: 2 !important;
+    display: flex !important;
+    justify-content: center !important;
+    min-width: 0 !important;
+  }
+
+  html.rh-flix #view-main-site .header-ios > .max-w-7xl > div:last-child > button[onclick*="toggleMobileMenu"] {
+    grid-column: 4 !important;
+    grid-row: 2 !important;
+    justify-self: center !important;
+  }
+
+  html.rh-flix #view-main-site .header-ios > .max-w-7xl > div:last-child > button[onclick*="toggleTheme"],
+  html.rh-flix #view-main-site .header-ios > .max-w-7xl > div:last-child > div:has(#notif-badge) > button,
+  html.rh-flix #view-main-site .header-ios #user-nav-container > button,
+  html.rh-flix #view-main-site .header-ios > .max-w-7xl > div:last-child > button[onclick*="toggleMobileMenu"] {
+    width: 42px !important;
+    min-width: 42px !important;
+    max-width: 42px !important;
+    height: 42px !important;
+    min-height: 42px !important;
+    padding: 0 !important;
+    flex: 0 0 42px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+  }
+
+  html.rh-flix #view-main-site .header-ios #user-nav-container > button span {
+    display: none !important;
+  }
+
+  html.rh-flix #view-main-site .header-ios .btn-continue {
+    display: none !important;
+  }
+
+  /* Anchor the expanded navigation to the viewport, not a narrow flex child. */
+  html.rh-flix #view-main-site #mobile-menu:not(.hidden) {
+    position: fixed !important;
+    top: 154px !important;
+    left: 10px !important;
+    right: 10px !important;
+    bottom: auto !important;
+    width: auto !important;
+    max-width: calc(100vw - 20px) !important;
+    max-height: calc(100dvh - 170px) !important;
+    margin: 0 !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
+    -webkit-overflow-scrolling: touch !important;
+    z-index: 2000 !important;
+    box-sizing: border-box !important;
+    border-radius: 0 0 16px 16px !important;
+  }
+
+  html.rh-flix #view-main-site #notification-panel,
+  html.rh-flix #view-main-site .notification-panel {
+    position: absolute !important;
+    left: auto !important;
+    right: 0 !important;
+    width: min(330px, calc(100vw - 20px)) !important;
+    max-width: calc(100vw - 20px) !important;
+    z-index: 2100 !important;
+  }
+
+  html.rh-flix #view-main-site #hero-section,
+  html.rh-flix #view-main-site #movie-grid-container,
+  html.rh-flix #view-main-site main,
+  html.rh-flix #view-main-site section {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  html.rh-flix #view-main-site #movie-grid-container {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  html.rh-flix #view-main-site #movie-grid-container > * {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+}
+
+@media (max-width: 390px) {
+  html.rh-flix #view-main-site .header-ios > .max-w-7xl {
+    padding-left: 9px !important;
+    padding-right: 9px !important;
+  }
+
+  html.rh-flix #view-main-site .header-ios > .max-w-7xl > div:last-child {
+    column-gap: 5px !important;
+  }
+
+  html.rh-flix #view-main-site #mobile-menu:not(.hidden) {
+    left: 7px !important;
+    right: 7px !important;
+    max-width: calc(100vw - 14px) !important;
+  }
+}
