@@ -6,12 +6,16 @@
   const controllers = new WeakMap();
   const timers = new WeakMap();
   const CACHE_TTL = 90000;
-  const MAX_RESULTS = 9;
+  const MAX_RESULTS = 36;
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const pick = (...v) => v.find(x => x !== undefined && x !== null && String(x).trim()) || '';
   function sourceUrl(sid, q) {
-    const base = sid === 'vsmov' ? 'https://vsmov.com/api/tim-kiem' : 'https://phim.nguonc.com/api/films/search';
-    return base + '?keyword=' + encodeURIComponent(q) + '&page=1' + (sid === 'vsmov' ? '&limit=10' : '');
+    const base = sid === 'kkphim'
+      ? 'https://phimapi.com/v1/api/tim-kiem'
+      : sid === 'vsmov'
+        ? 'https://vsmov.com/api/tim-kiem'
+        : 'https://phim.nguonc.com/api/films/search';
+    return base + '?keyword=' + encodeURIComponent(q) + '&page=1' + (sid === 'vsmov' ? '&limit=36' : '');
   }
   function itemsOf(d) {
     const x = d?.items || d?.data?.items || d?.result?.items || (Array.isArray(d?.data) ? d.data : null) || d?.movies || d?.results || [];
@@ -21,7 +25,7 @@
     const raw = pick(m.poster_url, m.thumb_url, m.poster, m.thumb);
     if (!raw) return '';
     if (/^https?:\/\//i.test(raw)) return raw;
-    return new URL(raw, sid === 'vsmov' ? 'https://vsmov.com/' : 'https://phim.nguonc.com/').href;
+    return new URL(raw, sid === 'vsmov' ? 'https://vsmov.com/' : sid === 'kkphim' ? 'https://phimimg.com/' : 'https://phim.nguonc.com/').href;
   }
   function mapItem(m, sid) {
     const lang = pick(m.lang, m.language, m.episode_current, '');
@@ -61,7 +65,7 @@
       box.hidden = false;
       return;
     }
-    box.innerHTML = list.slice(0,MAX_RESULTS).map((m,i) => `
+    box.innerHTML = `<div class="rf-suggest-count">${list.length} kết quả phù hợp · cuộn để xem thêm</div>` + list.slice(0,MAX_RESULTS).map((m,i) => `
       <button type="button" class="rf-suggest-item" role="option" data-index="${i}">
         <img src="${esc(m.poster || 'https://placehold.co/64x88/171923/9ca3af?text=RF')}" alt="" loading="lazy" onerror="this.src='https://placehold.co/64x88/171923/9ca3af?text=RF'">
         <span class="rf-suggest-copy"><strong>${esc(m.title)}</strong><small>${esc(m.year || 'Chưa rõ năm')}${m.status.length ? ' · ' + esc(m.status.join(' / ')) : ''}</small></span>
@@ -90,7 +94,7 @@
     controllers.set(input,controller);
     box.innerHTML = '<div class="rf-suggest-loading">Đang tìm phim…</div>';
     box.hidden = false;
-    const providers = await Promise.allSettled(['nguonc', 'vsmov'].map(async sid => {
+    const providers = await Promise.allSettled(['nguonc', 'kkphim', 'vsmov'].map(async sid => {
       const res = await fetch(sourceUrl(sid,q), {signal:controller.signal, headers:{'Accept':'application/json'}});
       if (!res.ok) throw new Error(sid + ' HTTP ' + res.status);
       const type = res.headers.get('content-type') || '';
@@ -101,7 +105,7 @@
     if (controller.signal.aborted) return;
     const groups = providers.map((result,index) => {
       if (result.status === 'fulfilled') return result.value;
-      console.warn('[RoFlix autocomplete] source failed:', index ? 'VSMOV' : 'NguonC', result.reason);
+      console.warn('[RoFlix autocomplete] source failed:', ['NguonC','KKPhim','VSMOV'][index] || 'unknown', result.reason);
       return [];
     });
     // Gộp phim Drive tự thêm vào gợi ý tìm kiếm ngay cả khi chỉ nhập một phần tên.
@@ -173,14 +177,14 @@
     if(document.getElementById('rf-movie-suggest-style'))return;
     const s=document.createElement('style');s.id='rf-movie-suggest-style';s.textContent=`
       .rf-autocomplete-host{position:relative;z-index:120}
-      .rf-movie-suggest{position:absolute;top:calc(100% + 12px);left:0;width:min( min(560px, 92vw), 560px);max-height:min(68vh,520px);overflow:auto;background:#171923;border:1px solid rgba(255,255,255,.12);border-radius:16px;box-shadow:0 22px 55px rgba(0,0,0,.55);z-index:9999;padding:5px;color:#e5e7eb}
+      .rf-movie-suggest{position:absolute;top:calc(100% + 8px);left:0;width:min(560px, calc(100vw - 24px));max-height:min(64dvh,560px);overflow:auto;background:#171923;border:1px solid rgba(255,255,255,.12);border-radius:16px;box-shadow:0 22px 55px rgba(0,0,0,.55);z-index:9999;padding:5px;color:#e5e7eb}
       .rf-movie-suggest[hidden]{display:none}
       .rf-suggest-item{display:flex;align-items:center;gap:12px;width:100%;padding:10px 9px;text-align:left;border:0;border-bottom:1px solid rgba(255,255,255,.07);background:transparent;color:inherit;cursor:pointer}
       .rf-suggest-item:last-child{border-bottom:0}.rf-suggest-item:hover,.rf-suggest-item:focus{background:rgba(245,158,11,.12);outline:0}
       .rf-suggest-item img{width:43px;height:59px;object-fit:cover;border-radius:8px;background:#272a35;flex:none}
       .rf-suggest-copy{display:flex;flex-direction:column;gap:5px;min-width:0}.rf-suggest-copy strong{font-size:13px;line-height:1.4;font-weight:650;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.rf-suggest-copy small{font-size:11px;color:#aeb5c3}
       .rf-suggest-arrow{margin-left:auto;color:#fbbf24;font-size:24px}.rf-suggest-loading,.rf-suggest-empty{padding:18px 12px;color:#aeb5c3;font-size:13px}
-      @media(max-width:639px){.rf-movie-suggest{width:min(92vw,420px);left:auto;right:0}.rf-suggest-item img{width:40px;height:55px}}
+      @media(max-width:639px){.rf-autocomplete-host{z-index:5000!important}.rf-movie-suggest{position:absolute;left:0;right:0;width:100%;max-width:100%;max-height:58dvh;top:calc(100% + 7px)}.rf-suggest-item img{width:40px;height:55px}.rf-suggest-count{position:sticky;top:-5px;z-index:2;padding:9px 10px;background:#171923;color:#fbbf24;font-size:11px;font-weight:800;border-bottom:1px solid rgba(255,255,255,.08)}}
     `;document.head.appendChild(s);
   }
   function boot(){installStyle();IDS.forEach(id=>{const el=document.getElementById(id);if(el)bind(el);});}
