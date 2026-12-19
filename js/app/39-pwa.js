@@ -1,5 +1,5 @@
 // ============================================================
-// PWA + automatic Vercel update handling
+// PWA + automatic Vercel update handling + cache controls
 // ============================================================
 let deferredPWAPrompt = null;
 let roflixPwaRegistration = null;
@@ -10,7 +10,7 @@ function loadRoFlixUpdateStyles() {
     if (document.querySelector('link[data-roflix-update-css]')) return;
     const link = document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = '/css/pwa-update-notice.css?v=1';
+    link.href = '/css/pwa-update-notice.css?v=2';
     link.dataset.roflixUpdateCss = '1';
     document.head.appendChild(link);
 }
@@ -73,8 +73,6 @@ function roflixShowUpdateNotice() {
     const copy = banner.querySelector('.roflix-update-copy span');
     if (copy) copy.textContent = 'Đang cập nhật để bạn dùng bản mới nhất...';
 
-    // Auto-update after a short notice. The button remains available for an
-    // immediate update if the user does not want to wait.
     clearTimeout(roflixUpdateTimer);
     roflixUpdateTimer = setTimeout(() => roflixApplyUpdate(), 2500);
 }
@@ -96,6 +94,29 @@ function roflixApplyUpdate() {
     if (copy) copy.textContent = 'Đang áp dụng bản mới...';
 
     roflixPwaRegistration.waiting.postMessage({ type: 'ROFLIX_SKIP_WAITING' });
+}
+
+/** Xóa toàn bộ Cache Storage của RoFlix rồi reload */
+async function roflixClearCaches() {
+    try {
+        if (navigator.serviceWorker?.controller) {
+            navigator.serviceWorker.controller.postMessage({ type: 'ROFLIX_CLEAR_CACHES' });
+        }
+        if (typeof caches !== 'undefined') {
+            const keys = await caches.keys();
+            await Promise.all(
+                keys.filter((k) => k.startsWith('roflix-')).map((k) => caches.delete(k))
+            );
+        }
+        // API in-memory cache (nếu có)
+        if (typeof window._apiCache?.clear === 'function') window._apiCache.clear();
+        if (typeof showToastPro === 'function') {
+            showToastPro('success', 'Cache', 'Đã xóa cache RoFlix. Đang tải lại…');
+        }
+    } catch (err) {
+        console.warn('[RoFlix] clear caches failed', err);
+    }
+    setTimeout(() => window.location.reload(), 400);
 }
 
 function watchForRoFlixUpdate(registration) {
@@ -124,25 +145,46 @@ function registerServiceWorker() {
         try {
             loadRoFlixUpdateStyles();
 
-            const registration = await navigator.serviceWorker.register('/service-worker.js', { updateViaCache: 'none' });
+            const registration = await navigator.serviceWorker.register('/service-worker.js', {
+                updateViaCache: 'none',
+                scope: '/'
+            });
             watchForRoFlixUpdate(registration);
 
-            // Ask the browser/Vercel for a fresh worker whenever the app opens.
+            // Kiểm tra bản mới ngay khi mở app + mỗi 5 phút
             await registration.update();
-
-            // Also check periodically while the app stays open.
             setInterval(() => registration.update().catch(() => {}), 5 * 60 * 1000);
 
-            // New service worker takes over immediately after the user accepts.
+            // Khi tab được focus lại (user quay về app) cũng check update
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible') {
+                    registration.update().catch(() => {});
+                }
+            });
+
             navigator.serviceWorker.addEventListener('controllerchange', () => {
                 if (window.__roflixSwReloaded) return;
                 window.__roflixSwReloaded = true;
                 window.location.reload();
+            });
+
+            navigator.serviceWorker.addEventListener('message', (event) => {
+                if (event.data?.type === 'ROFLIX_CACHES_CLEARED') {
+                    if (!window.__roflixSwReloaded) {
+                        window.__roflixSwReloaded = true;
+                        window.location.reload();
+                    }
+                }
             });
         } catch (err) {
             console.warn('RoFlix service worker registration failed', err);
         }
     });
 }
+
+// Expose for settings / console
+window.roflixClearCaches = roflixClearCaches;
+window.installPWA = installPWA;
+window.dismissPWA = dismissPWA;
 
 registerServiceWorker();
