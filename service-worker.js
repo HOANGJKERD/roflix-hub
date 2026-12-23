@@ -6,7 +6,7 @@
  * - Same-origin images/fonts: cache-first + size limit
  * - /api/* + /admin*: network-only (never cache)
  */
-const SW_VERSION = 'v10';
+const SW_VERSION = 'v11';
 const SHELL_CACHE = 'roflix-shell-' + SW_VERSION;
 const STATIC_CACHE = 'roflix-static-' + SW_VERSION;
 const RUNTIME_CACHE = 'roflix-runtime-' + SW_VERSION;
@@ -217,11 +217,12 @@ self.addEventListener('fetch', (event) => {
         const preload = await event.preloadResponse;
         if (preload) {
           const cache = await caches.open(SHELL_CACHE);
-          cache.put('/index.html', preload.clone()).catch(() => {});
+          // Cache the exact navigation URL, not every page under /index.html.
+          cache.put(request, preload.clone()).catch(() => {});
           return preload;
         }
       } catch (_) {}
-      return networkFirst(request, '/index.html');
+      return networkFirst(request, request);
     })());
     return;
   }
