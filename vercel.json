@@ -20,5 +20,8 @@
       "source": "/api/robong-live/:path*",
       "destination": "/api/robong"
     }
+  ],
+  "regions": [
+    "sin1"
   ]
 }
