@@ -26,6 +26,8 @@
     <meta property="og:image" content="https://image.tmdb.org/t/p/original/8cdWjvZQUxUj6l1O3lB1K4G5H7J.jpg">
 
     <link rel="preconnect" href="https://lovoqkjvveooyewjsuxt.supabase.co" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin>
     <link rel="preconnect" href="https://image.tmdb.org" crossorigin>
     <link rel="preconnect" href="https://img.vsmov.com" crossorigin>
     <link rel="preconnect" href="https://vsmov.com" crossorigin>
@@ -41,8 +43,8 @@
     
     
 
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="js/config/tailwind.config.js"></script>
+    <script src="https://cdn.tailwindcss.com" defer></script>
+    <script src="js/config/tailwind.config.js" defer></script>
     <link rel="stylesheet" href="css/base-variables.css">
     <link rel="stylesheet" href="css/liquid-glass.css">
     <link rel="stylesheet" href="css/ch-topics.css">
@@ -762,7 +764,7 @@
                 </button>
                 
                 <div class="profile-banner" id="profile-banner">
-                    <img id="banner-img" class="banner-image" src="" alt="Banner" style="display:none;">
+                    <img id="banner-img" class="banner-image" src="" alt="Banner" style="display:none;" loading="lazy" decoding="async">
                     <div class="banner-placeholder" id="banner-placeholder">
                         <div class="big-icon">🎬</div>
                         <span class="main-text">Chào mừng đến với RoFlix!</span>
@@ -776,7 +778,7 @@
 
                 <div style="display:flex; flex-wrap:wrap; align-items:flex-end; gap:16px; padding:0 16px;">
                     <div class="profile-avatar-wrapper">
-                        <img id="profile-avatar" class="avatar-img" src="" alt="Avatar">
+                        <img id="profile-avatar" class="avatar-img" src="" alt="Avatar" loading="lazy" decoding="async">
                         <button class="avatar-edit-btn" onclick="openEditProfile()">
                             <i class="fa-solid fa-pen"></i>
                         </button>
